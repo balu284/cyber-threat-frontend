@@ -1,0 +1,29 @@
+.registration-card {
+  margin-bottom: 2rem;
+}
+
+.registration-form {
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 1rem;
+
+    .submit-button {
+      min-width: 150px;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .registration-form .form-grid {
+    grid-template-columns: 1fr;
+  }
+}

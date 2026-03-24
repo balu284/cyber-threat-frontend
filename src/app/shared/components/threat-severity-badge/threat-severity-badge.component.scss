@@ -1,0 +1,44 @@
+.severity-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 500;
+
+  .severity-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+
+  .severity-text {
+    text-transform: capitalize;
+  }
+}
+
+.severity-low {
+  background: #e8f5e8;
+  color: #2e7d32;
+}
+
+.severity-medium {
+  background: #fff3e0;
+  color: #f57c00;
+}
+
+.severity-high {
+  background: #ffebee;
+  color: #c62828;
+}
+
+.severity-critical {
+  background: #fce4ec;
+  color: #ad1457;
+}
+
+.severity-unknown {
+  background: #f5f5f5;
+  color: #616161;
+}

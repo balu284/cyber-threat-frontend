@@ -1,0 +1,126 @@
+<div class="main-layout" [class.sidebar-closed]="!isSidebarOpen">
+  
+  <!-- Sidebar -->
+  <aside class="sidebar" [class.open]="isSidebarOpen">
+    
+    <!-- Logo & Brand -->
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon">🛡️</span>
+        <span class="logo-text" *ngIf="isSidebarOpen">Cyber Threat</span>
+      </div>
+      <button class="close-sidebar" *ngIf="isMobile" (click)="toggleSidebar()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <!-- User Profile Card -->
+    <div class="user-profile" *ngIf="isSidebarOpen">
+      <div class="user-avatar">
+        {{ getUserInitials() }}
+      </div>
+      <div class="user-info">
+        <div class="user-name">{{ getUserFullName() }}</div>
+        <div class="user-email">{{ getUserEmail() }}</div>
+      </div>
+    </div>
+
+    <!-- Navigation Menu -->
+    <nav class="sidebar-nav">
+      <ul>
+        <li *ngFor="let item of getFilteredMenuItems()">
+          <a [routerLink]="item.path" 
+             routerLinkActive="active"
+             [routerLinkActiveOptions]="{exact: item.exact}"
+             (click)="closeSidebar()"
+             [matTooltip]="!isSidebarOpen ? item.label : ''"
+             matTooltipPosition="right">
+            <mat-icon>{{ item.icon }}</mat-icon>
+            <span class="nav-label" *ngIf="isSidebarOpen">{{ item.label }}</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer" *ngIf="isSidebarOpen">
+      <mat-divider></mat-divider>
+      <div class="logout-btn" (click)="logout()">
+        <mat-icon>logout</mat-icon>
+        <span>Logout</span>
+      </div>
+      <div class="app-version">v1.0.0</div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    
+    <!-- Top Header -->
+    <header class="top-header">
+      <button class="menu-toggle" (click)="toggleSidebar()">
+        <mat-icon>{{ isSidebarOpen ? 'menu_open' : 'menu' }}</mat-icon>
+      </button>
+
+      <div class="header-title">
+        <span class="welcome-text" *ngIf="isSidebarOpen">Welcome back,</span>
+        <h1>{{ getUserFullName() }}</h1>
+      </div>
+
+      <div class="header-actions">
+        <!-- Notification Bell -->
+        <button class="notification-btn" mat-icon-button [matMenuTriggerFor]="notifMenu">
+          <mat-icon [matBadge]="unreadAlerts" matBadgeColor="warn" *ngIf="unreadAlerts > 0">notifications</mat-icon>
+          <mat-icon *ngIf="unreadAlerts === 0">notifications_none</mat-icon>
+        </button>
+        <mat-menu #notifMenu="matMenu" class="notification-menu">
+          <div class="notification-header">
+            <span>Notifications</span>
+            <button mat-button color="primary">Mark all read</button>
+          </div>
+          <mat-divider></mat-divider>
+          <div class="notification-empty" *ngIf="unreadAlerts === 0">
+            <mat-icon>notifications_off</mat-icon>
+            <p>No new notifications</p>
+          </div>
+        </mat-menu>
+
+        <!-- User Menu -->
+        <button class="user-menu-btn" [matMenuTriggerFor]="userMenu">
+          <div class="user-avatar-small">{{ getUserInitials() }}</div>
+        </button>
+        <mat-menu #userMenu="matMenu" class="user-menu">
+          <div class="user-menu-header">
+            <div class="user-menu-avatar">{{ getUserInitials() }}</div>
+            <div class="user-menu-info">
+              <div class="user-menu-name">{{ getUserFullName() }}</div>
+              <div class="user-menu-email">{{ getUserEmail() }}</div>
+            </div>
+          </div>
+          <mat-divider></mat-divider>
+          <button mat-menu-item routerLink="/profile">
+            <mat-icon>account_circle</mat-icon>
+            <span>Profile</span>
+          </button>
+          <button mat-menu-item routerLink="/settings">
+            <mat-icon>settings</mat-icon>
+            <span>Settings</span>
+          </button>
+          <mat-divider></mat-divider>
+          <button mat-menu-item (click)="logout()">
+            <mat-icon>logout</mat-icon>
+            <span>Logout</span>
+          </button>
+        </mat-menu>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <main class="content-area">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>
+
+<!-- Mobile Overlay -->
+<div class="sidebar-overlay" *ngIf="isSidebarOpen && isMobile" (click)="toggleSidebar()"></div>

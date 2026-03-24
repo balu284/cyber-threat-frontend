@@ -1,0 +1,102 @@
+<mat-toolbar color="primary" class="header-toolbar">
+  <div class="header-content">
+    <div class="logo-section">
+      <span class="logo" routerLink="/dashboard">
+        🛡️ Cyber Threat Intelligence
+      </span>
+    </div>
+
+    <div class="nav-section" *ngIf="currentUser">
+      <button mat-button routerLink="/dashboard" routerLinkActive="active">
+        <mat-icon>dashboard</mat-icon>
+        Dashboard
+      </button>
+      <button mat-button routerLink="/threats" routerLinkActive="active">
+        <mat-icon>security</mat-icon>
+        Threat Intel
+      </button>
+      <button mat-button routerLink="/devices" routerLinkActive="active">
+        <mat-icon>devices</mat-icon>
+        My Devices
+      </button>
+      
+      <!-- NEW: Login History Button -->
+      <button mat-button routerLink="/security/login-history" routerLinkActive="active">
+        <mat-icon>history</mat-icon>
+        Login History
+      </button>
+      
+      <button mat-button *ngIf="isAdmin()" routerLink="/admin" routerLinkActive="active">
+        <mat-icon>admin_panel_settings</mat-icon>
+        Admin
+      </button>
+    </div>
+
+    <div class="user-section" *ngIf="currentUser">
+      <!-- Notification Bell with Badge -->
+      <button mat-icon-button [matMenuTriggerFor]="alertMenu" class="notification-bell" 
+              (click)="checkNotifications()">
+        <mat-icon [class.has-alerts]="hasUnreadAlerts">notifications</mat-icon>
+        <span class="notification-badge" *ngIf="unreadAlertCount > 0">{{ unreadAlertCount }}</span>
+      </button>
+      
+      <!-- Alerts Menu -->
+      <mat-menu #alertMenu="matMenu" class="alerts-menu" [overlapTrigger]="false">
+        <div class="alerts-header">
+          <strong>Notifications</strong>
+          <button mat-button color="primary" (click)="markAllAsRead()" *ngIf="unreadAlertCount > 0">
+            Mark all read
+          </button>
+        </div>
+        <mat-divider></mat-divider>
+        
+        <div *ngIf="recentAlerts.length === 0" class="no-alerts">
+          <mat-icon>notifications_none</mat-icon>
+          <span>No new notifications</span>
+        </div>
+        
+        <div *ngFor="let alert of recentAlerts.slice(0, 5)" class="alert-item" 
+             [class.unread]="!alert.read" (click)="markAsRead(alert); navigateToLoginHistory()">
+          <mat-icon [style.color]="alert.suspicious ? '#f44336' : '#4caf50'">
+            {{ alert.suspicious ? 'warning' : 'check_circle' }}
+          </mat-icon>
+          <div class="alert-content">
+            <div class="alert-title">
+              {{ alert.suspicious ? '⚠️ New Login Detected!' : 'New Login' }}
+            </div>
+            <div class="alert-details">
+              {{ alert.location }} • {{ alert.time | date:'shortTime' }}
+            </div>
+          </div>
+        </div>
+        
+        <mat-divider></mat-divider>
+        <div class="alerts-footer">
+          <button mat-button color="primary" routerLink="/security/login-history">
+            View All Activity
+          </button>
+        </div>
+      </mat-menu>
+
+      <!-- User Menu -->
+      <button mat-icon-button [matMenuTriggerFor]="userMenu">
+        <mat-icon>account_circle</mat-icon>
+      </button>
+      <mat-menu #userMenu="matMenu">
+        <div mat-menu-item disabled class="user-info">
+          <mat-icon>person</mat-icon>
+          <span>{{ currentUser.username }}</span>
+        </div>
+        <mat-divider></mat-divider>
+        <button mat-menu-item routerLink="/security/login-history">
+          <mat-icon>history</mat-icon>
+          <span>Login History</span>
+        </button>
+        <button mat-menu-item (click)="logout()">
+          <mat-icon>logout</mat-icon>
+          <span>Logout</span>
+        </button>
+      </mat-menu>
+    </div>
+  </div>
+</mat-toolbar>

@@ -1,0 +1,209 @@
+<div class="devices-container">
+  <div class="page-header">
+    <h1>My Devices</h1>
+    <div class="header-actions">
+      <!-- Download Agent Button -->
+      <button mat-stroked-button routerLink="/devices/download" class="download-agent-btn" 
+              matTooltip="Download and install agent to protect this device">
+        <mat-icon>get_app</mat-icon>
+        Download Agent
+      </button>
+      
+      <button mat-stroked-button (click)="refreshDevices()" [disabled]="loading">
+        <mat-icon>refresh</mat-icon>
+        Refresh
+      </button>
+      <button mat-raised-button color="primary" (click)="showRegistrationForm = true">
+        <mat-icon>add</mat-icon>
+        Register New Device
+      </button>
+    </div>
+  </div>
+
+  <!-- Device Registration Form -->
+  <app-device-registration 
+    *ngIf="showRegistrationForm"
+    (deviceRegistered)="onDeviceRegistered($event)"
+    (cancel)="showRegistrationForm = false">
+  </app-device-registration>
+
+  <!-- Loading Spinner -->
+  <app-loading-spinner *ngIf="loading"></app-loading-spinner>
+
+  <div *ngIf="!loading" class="devices-content">
+    <!-- NO DEVICES STATE -->
+    <div *ngIf="devices.length === 0" class="no-devices">
+      <mat-icon class="main-icon">devices_other</mat-icon>
+      <h3>No Protected Devices Found</h3>
+      <p class="description">You don't have any devices protected yet. Download our agent to start monitoring your computer for threats.</p>
+      
+      <!-- Download Prompt -->
+      <div class="download-prompt">
+        <button mat-raised-button color="primary" routerLink="/devices/download" class="download-button">
+          <mat-icon>get_app</mat-icon>
+          Download Protection Agent
+        </button>
+      </div>
+      
+      <!-- OR Separator -->
+      <div class="or-separator">
+        <span>OR</span>
+      </div>
+      
+      <!-- Manual Registration -->
+      <p class="manual-text">Want to register a device manually?</p>
+      <button mat-stroked-button color="primary" (click)="showRegistrationForm = true">
+        <mat-icon>add</mat-icon>
+        Register Manually
+      </button>
+
+      <!-- How it Works -->
+      <div class="how-it-works">
+        <h4>How agent protection works:</h4>
+        <div class="steps">
+          <div class="step">
+            <div class="step-icon">
+              <mat-icon>cloud_download</mat-icon>
+            </div>
+            <div class="step-text">
+              <strong>1. Download</strong>
+              <span>Get the agent for your OS</span>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-icon">
+              <mat-icon>play_arrow</mat-icon>
+            </div>
+            <div class="step-text">
+              <strong>2. Install & Run</strong>
+              <span>Double-click to start protection</span>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-icon">
+              <mat-icon>sync</mat-icon>
+            </div>
+            <div class="step-text">
+              <strong>3. Auto-Register</strong>
+              <span>Agent links to your account</span>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-icon">
+              <mat-icon>security</mat-icon>
+            </div>
+            <div class="step-text">
+              <strong>4. Get Protected</strong>
+              <span>See threats in your dashboard</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Learn More Link -->
+      <div class="faq-link">
+        <a routerLink="/devices/download">Learn more about the agent →</a>
+      </div>
+    </div>
+
+    <!-- DEVICES EXIST - Show grid -->
+    <div *ngIf="devices.length > 0" class="devices-grid">
+      <mat-card *ngFor="let device of devices" class="device-card" 
+                [class.removing]="device.isRemoving"
+                [class.updating]="device.isUpdating">
+        
+        <!-- Card Content (clickable except actions) -->
+        <div class="card-content" [routerLink]="['/devices/details', device.deviceId]">
+          <mat-card-header>
+            <mat-card-title class="device-name">
+              <mat-icon [color]="getStatusColor(device.status)" class="status-icon">
+                {{ getStatusIcon(device.status) }}
+              </mat-icon>
+              {{ device.deviceName }}
+            </mat-card-title>
+            <mat-card-subtitle>{{ device.deviceId }}</mat-card-subtitle>
+          </mat-card-header>
+
+          <mat-card-content>
+            <div class="device-info">
+              <div class="info-item">
+                <mat-icon>computer</mat-icon>
+                <span>{{ device.operatingSystem }}</span>
+              </div>
+              <div class="info-item">
+                <mat-icon>language</mat-icon>
+                <span>{{ device.ipAddress || 'Unknown IP' }}</span>
+              </div>
+              <div class="info-item">
+                <mat-icon>schedule</mat-icon>
+                <span>Registered {{ device.registeredAt | date:'mediumDate' }}</span>
+              </div>
+            </div>
+
+            <div class="device-stats">
+              <div class="stat-item" [class.has-threats]="getThreatCount(device) > 0">
+                <mat-icon>warning</mat-icon>
+                <span class="stat-value">{{ getThreatCount(device) }}</span>
+                <span class="stat-label">Threat Events</span>
+              </div>
+              <div class="stat-item">
+                <mat-icon>update</mat-icon>
+                <span class="stat-value">{{ getTimeAgo(device.lastSeen) }}</span>
+                <span class="stat-label">Last Seen</span>
+              </div>
+            </div>
+          </mat-card-content>
+        </div>
+
+        <!-- Device Actions -->
+        <mat-card-actions class="device-actions">
+          <button mat-button [routerLink]="['/devices/details', device.deviceId]">
+            <mat-icon>visibility</mat-icon> Details
+          </button>
+          
+          <!-- Show PAUSE when device is ONLINE -->
+          <button mat-button *ngIf="device.status === 'ONLINE'" (click)="pauseDevice(device, $event)" 
+                  matTooltip="Pause monitoring this device">
+            <mat-icon color="accent">pause_circle</mat-icon> Pause
+          </button>
+          
+          <!-- Show RESUME when device is OFFLINE -->
+          <button mat-button *ngIf="device.status === 'OFFLINE'" (click)="resumeDevice(device, $event)" 
+                  matTooltip="Resume monitoring this device" class="resume-btn">
+            <mat-icon color="primary">play_circle</mat-icon> Resume
+          </button>
+          
+          <!-- Remove Device Button -->
+          <button mat-button (click)="removeDevice(device, $event)" 
+                  matTooltip="Remove this device permanently"
+                  [disabled]="device.isRemoving || device.isUpdating">
+            <mat-icon color="warn" *ngIf="!device.isRemoving && !device.isUpdating">delete</mat-icon>
+            <mat-spinner diameter="20" *ngIf="device.isRemoving || device.isUpdating"></mat-spinner>
+            <span *ngIf="!device.isRemoving && !device.isUpdating">Remove</span>
+          </button>
+        </mat-card-actions>
+
+        <!-- Updating Overlay -->
+        <div class="updating-overlay" *ngIf="device.isUpdating">
+          <mat-spinner diameter="40"></mat-spinner>
+          <span>Updating device status...</span>
+        </div>
+
+        <!-- Removing Overlay -->
+        <div class="removing-overlay" *ngIf="device.isRemoving">
+          <mat-spinner diameter="40"></mat-spinner>
+          <span>Removing device...</span>
+        </div>
+      </mat-card>
+    </div>
+  </div>
+
+  <!-- Floating Download Button -->
+  <div class="floating-download" *ngIf="devices.length > 0">
+    <button mat-fab color="primary" routerLink="/devices/download" 
+            matTooltip="Download agent for another device"
+            matTooltipPosition="left">
+      <mat-icon>get_app</mat-icon>
+    </button>
+  </div>
+</div>

@@ -1,0 +1,128 @@
+.threat-map-container {
+  height: 400px;
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  background: #f8f9fa;
+}
+
+.map-header {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 1000;
+  background: white;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  h3 {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  button {
+    width: 32px;
+    height: 32px;
+    line-height: 32px;
+
+    .spinning {
+      animation: spin 1s linear infinite;
+    }
+  }
+}
+
+.map-legend {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 1000;
+  background: white;
+  padding: 0.75rem;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 100px;
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: #333;
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      
+      &.critical { background: #f44336; }
+      &.high { background: #ff9800; }
+      &.medium { background: #ffeb3b; }
+      &.low { background: #4caf50; }
+    }
+  }
+}
+
+.map-container {
+  width: 100%;
+  height: 100%;
+  background: #e9ecef;
+}
+
+.map-footer {
+  position: absolute;
+  bottom: 0.5rem;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 1000;
+
+  small {
+    background: rgba(255, 255, 255, 0.9);
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    color: #666;
+    font-size: 0.7rem;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    display: inline-block;
+  }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 768px) {
+  .threat-map-container {
+    height: 350px;
+  }
+
+  .map-header {
+    top: 0.5rem;
+    left: 0.5rem;
+    padding: 0.25rem 0.5rem;
+
+    h3 {
+      font-size: 0.8rem;
+    }
+  }
+
+  .map-legend {
+    top: 0.5rem;
+    right: 0.5rem;
+    padding: 0.5rem;
+    
+    .legend-item {
+      font-size: 0.7rem;
+    }
+  }
+}

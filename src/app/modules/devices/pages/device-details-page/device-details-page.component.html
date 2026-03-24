@@ -1,0 +1,349 @@
+<div class="device-details-container" *ngIf="device">
+  <!-- Header with Breadcrumb -->
+  <div class="page-header">
+    <div class="breadcrumb">
+      <a routerLink="/devices">Devices</a>
+      <mat-icon>chevron_right</mat-icon>
+      <a routerLink="/devices">My Devices</a>
+      <mat-icon>chevron_right</mat-icon>
+      <span>{{ device.deviceName }}</span>
+    </div>
+    <div class="header-actions">
+      <button mat-stroked-button (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon>
+        Back
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content Grid -->
+  <div class="content-grid">
+    
+    <!-- Left Column - Device Info -->
+    <div class="left-column">
+      
+      <!-- Device Information Card -->
+      <mat-card class="info-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>computer</mat-icon>
+            Device Information
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <table class="info-table">
+            <tr>
+              <td class="label">Device Name</td>
+              <td class="value">{{ device.deviceName }}</td>
+            </tr>
+            <tr>
+              <td class="label">IP Address</td>
+              <td class="value">{{ device.ipAddress || 'N/A' }}</td>
+            </tr>
+            <tr>
+              <td class="label">MAC Address</td>
+              <td class="value">{{ device.macAddress || 'N/A' }}</td>
+            </tr>
+            <tr>
+              <td class="label">Operating System</td>
+              <td class="value">{{ device.operatingSystem }}</td>
+            </tr>
+            <tr>
+              <td class="label">Agent Version</td>
+              <td class="value">1.0.0</td>
+            </tr>
+            <tr>
+              <td class="label">Last Seen</td>
+              <td class="value">{{ device.lastSeen | date:'yyyy-MM-dd HH:mm' }}</td>
+            </tr>
+            <tr>
+              <td class="label">Risk Score</td>
+              <td class="value risk-score">
+                <span class="score-value" [style.color]="riskLevel === 'High' ? '#f44336' : riskLevel === 'Medium' ? '#ff9800' : '#4caf50'">
+                  {{ riskScore }} ({{ riskLevel }})
+                </span>
+              </td>
+            </tr>
+          </table>
+          
+          <button mat-raised-button color="primary" class="checkin-btn" (click)="forceCheckIn()">
+            <mat-icon>sync</mat-icon>
+            Force Check-In
+          </button>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Health Status Card -->
+      <mat-card class="health-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>monitor_heart</mat-icon>
+            Health Status
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="metric-item">
+            <div class="metric-label">
+              <span>CPU Usage</span>
+              <span class="metric-value">{{ cpuUsage }}%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" [style.width.%]="cpuUsage" [class]="getHealthClass(cpuUsage)"></div>
+            </div>
+            <div class="metric-status" [style.color]="getHealthStatus(cpuUsage).color">
+              {{ getHealthStatus(cpuUsage).status }}
+            </div>
+          </div>
+
+          <div class="metric-item">
+            <div class="metric-label">
+              <span>RAM Usage</span>
+              <span class="metric-value">{{ ramUsage }}%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" [style.width.%]="ramUsage" [class]="getHealthClass(ramUsage)"></div>
+            </div>
+            <div class="metric-status" [style.color]="getHealthStatus(ramUsage).color">
+              {{ getHealthStatus(ramUsage).status }}
+            </div>
+          </div>
+
+          <div class="metric-item">
+            <div class="metric-label">
+              <span>Disk Usage</span>
+              <span class="metric-value">{{ diskUsage }}%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" [style.width.%]="diskUsage" [class]="getHealthClass(diskUsage)"></div>
+            </div>
+            <div class="metric-status" [style.color]="getHealthStatus(diskUsage).color">
+              {{ getHealthStatus(diskUsage).status }}
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- System Utilization Card -->
+      <mat-card class="utilization-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>timeline</mat-icon>
+            System Utilization
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="utilization-item">
+            <div class="util-label">CPU Usage</div>
+            <div class="util-value">{{ cpuUsage }}%</div>
+            <div class="progress-bar">
+              <div class="progress-fill" [style.width.%]="cpuUsage" [class]="getHealthClass(cpuUsage)"></div>
+            </div>
+          </div>
+
+          <div class="utilization-item">
+            <div class="util-label">Network Activity</div>
+            <div class="util-value">{{ networkActivity }}%</div>
+            <div class="progress-bar">
+              <div class="progress-fill" [style.width.%]="networkActivity" [class]="getHealthClass(networkActivity)"></div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Right Column - Events and Threats -->
+    <div class="right-column">
+      
+      <!-- Threat Management Bar -->
+      <div class="threat-management-bar" *ngIf="threatEvents.length > 0">
+        <div class="management-actions">
+          <button mat-stroked-button color="primary" (click)="cleanupOldThreats()" 
+                  matTooltip="Delete threats older than 7 days">
+            <mat-icon>auto_delete</mat-icon>
+            Cleanup Old (7d)
+          </button>
+          <button mat-stroked-button color="accent" (click)="toggleThreats()">
+            <mat-icon>{{ showAllThreats ? 'unfold_less' : 'unfold_more' }}</mat-icon>
+            {{ showAllThreats ? 'Show Less' : 'Show All' }} ({{ threatEvents.length }})
+          </button>
+        </div>
+      </div>
+
+      <!-- ========== UPDATED BULK ACTIONS BAR WITH 20 THREATS LIMIT ========== -->
+      <div class="bulk-actions-bar" *ngIf="getSelectedCount() > 0">
+        <div class="bulk-info">
+          <mat-icon [color]="getSelectedCount() > 20 ? 'warn' : 'primary'">
+            {{ getSelectedCount() > 20 ? 'warning' : 'check_circle' }}
+          </mat-icon>
+          <span>{{ getSelectedCount() }} threat{{ getSelectedCount() > 1 ? 's' : '' }} selected</span>
+          <span class="max-limit" [class.exceeded]="getSelectedCount() > 20">
+            (Max 20 per batch)
+          </span>
+        </div>
+        <div class="bulk-buttons">
+          <button mat-raised-button color="primary" 
+                  (click)="bulkResolveThreats()"
+                  [disabled]="getSelectedCount() > 20">
+            <mat-icon>check_circle</mat-icon> Resolve
+          </button>
+          <button mat-raised-button color="warn" 
+                  (click)="bulkDeleteThreats()"
+                  [disabled]="getSelectedCount() > 20">
+            <mat-icon>delete_sweep</mat-icon> Delete
+          </button>
+          <button mat-stroked-button (click)="clearSelection()">
+            <mat-icon>close</mat-icon> Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- Selection Limit Warning -->
+      <div class="limit-warning" *ngIf="getSelectedCount() > 20">
+        <mat-icon>info</mat-icon>
+        <span>You can only delete up to 20 threats at a time. Please select fewer items.</span>
+      </div>
+
+      <!-- Device Events Card -->
+      <mat-card class="device-events-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>list_alt</mat-icon>
+            Device Events
+          </mat-card-title>
+          <div class="card-actions">
+            <button mat-icon-button (click)="toggleEvents()" matTooltip="Toggle view">
+              <mat-icon>{{ showAllEvents ? 'unfold_less' : 'unfold_more' }}</mat-icon>
+            </button>
+          </div>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="device-events-list">
+            <div *ngFor="let event of (showAllEvents ? deviceEvents : deviceEvents.slice(0, 5))" class="device-event-item">
+              <div class="event-time">{{ formatDateTime(event.timestamp) }}</div>
+              <div class="event-icon-container" [style.background]="event.iconColor + '20'">
+                <mat-icon [style.color]="event.iconColor">{{ event.icon }}</mat-icon>
+              </div>
+              <div class="event-content">
+                <div class="event-header">
+                  <span class="event-type">{{ event.eventType }}</span>
+                  <span class="event-device">{{ event.device }}</span>
+                  <span class="event-severity" [style.color]="getSeverityColor(event.severity)">
+                    <mat-icon class="severity-dot">{{ getSeverityIcon(event.severity) }}</mat-icon>
+                    {{ event.severity }}
+                  </span>
+                </div>
+                <div class="event-description">
+                  {{ event.formattedDescription }}
+                </div>
+              </div>
+            </div>
+            
+            <div *ngIf="deviceEvents.length === 0" class="no-data">
+              <mat-icon>info</mat-icon>
+              <span>No device events found</span>
+            </div>
+          </div>
+          
+          <button mat-button color="primary" class="view-all-btn" (click)="toggleEvents()" *ngIf="deviceEvents.length > 5">
+            {{ showAllEvents ? 'Show Less' : 'View All Events' }}
+            <mat-icon>{{ showAllEvents ? 'expand_less' : 'expand_more' }}</mat-icon>
+          </button>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Threats Card with Selection -->
+      <mat-card class="threats-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>warning</mat-icon>
+            <span>Threat Detection</span>
+            <span class="threat-count" *ngIf="threatEvents.length > 0">({{ threatEvents.length }})</span>
+          </mat-card-title>
+          <mat-checkbox *ngIf="(showAllThreats ? threatEvents : recentThreats).length > 0"
+                       [checked]="selectAll"
+                       (change)="toggleSelectAll()"
+                       [indeterminate]="getSelectedCount() > 0 && !selectAll"
+                       matTooltip="Select all">
+          </mat-checkbox>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="threats-list">
+            <div *ngFor="let threat of (showAllThreats ? threatEvents : recentThreats)"
+                 class="threat-item" 
+                 [class.selected]="selectedThreats.has(threat.id)"
+                 [class.resolved]="threat.resolved">
+              
+              <div class="threat-checkbox">
+                <mat-checkbox [checked]="selectedThreats.has(threat.id)"
+                             (change)="toggleSelection(threat)">
+                </mat-checkbox>
+              </div>
+              
+              <div class="threat-icon" [style.background]="getEventColor(threat.description || '') + '20'">
+                <mat-icon [style.color]="getEventColor(threat.description || '')">{{ getEventIcon(threat.description || '') }}</mat-icon>
+              </div>
+              
+              <div class="threat-content">
+                <div class="threat-header">
+                  <span class="threat-type">{{ getThreatTypeDisplay(threat.indicatorType) }}</span>
+                  <span class="threat-time">{{ formatDateTime(threat.detectedAt) }}</span>
+                </div>
+                <div class="threat-description">
+                  {{ getFormattedEventDescription(threat.description || '') }}
+                </div>
+                <div class="threat-meta">
+                  <span class="threat-severity" [style.color]="getSeverityColor(threat.severity)">
+                    <mat-icon class="severity-icon">{{ getSeverityIcon(threat.severity) }}</mat-icon>
+                    {{ threat.severity }}
+                  </span>
+                </div>
+              </div>
+              
+              <div class="threat-actions">
+                <button mat-icon-button [matMenuTriggerFor]="menu" class="action-btn">
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #menu="matMenu">
+                  <button mat-menu-item *ngIf="!threat.resolved" (click)="resolveThreat(threat)">
+                    <mat-icon>check_circle</mat-icon>
+                    <span>Resolve</span>
+                  </button>
+                  <button mat-menu-item (click)="deleteThreat(threat, $event)" class="delete-option">
+                    <mat-icon color="warn">delete</mat-icon>
+                    <span>Delete</span>
+                  </button>
+                </mat-menu>
+              </div>
+            </div>
+            
+            <div *ngIf="threatEvents.length === 0" class="no-data">
+              <mat-icon>security</mat-icon>
+              <span>No threats detected</span>
+            </div>
+          </div>
+          
+          <button mat-button color="primary" class="view-all-btn" (click)="toggleThreats()" *ngIf="threatEvents.length > 5">
+            {{ showAllThreats ? 'Show Less' : 'View All Threats' }}
+            <mat-icon>{{ showAllThreats ? 'expand_less' : 'expand_more' }}</mat-icon>
+          </button>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>
+
+<!-- Loading State -->
+<div *ngIf="!device && loading" class="loading-container">
+  <mat-spinner diameter="50"></mat-spinner>
+  <p>Loading device details...</p>
+</div>
+
+<!-- Device Not Found -->
+<div *ngIf="!device && !loading" class="not-found">
+  <mat-icon>error_outline</mat-icon>
+  <h2>Device Not Found</h2>
+  <p>The device you're looking for doesn't exist.</p>
+  <button mat-raised-button color="primary" routerLink="/devices">
+    Go Back to Devices
+  </button>
+</div>

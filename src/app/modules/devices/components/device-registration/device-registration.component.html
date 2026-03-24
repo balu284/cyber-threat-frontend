@@ -1,0 +1,62 @@
+<mat-card class="registration-card">
+  <mat-card-header>
+    <mat-card-title>Register New Device</mat-card-title>
+    <mat-card-subtitle>Add a device to monitor for security threats</mat-card-subtitle>
+  </mat-card-header>
+
+  <mat-card-content>
+    <form [formGroup]="registrationForm" (ngSubmit)="onSubmit()" class="registration-form">
+      <div class="form-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Device Name</mat-label>
+          <input matInput formControlName="deviceName" placeholder="e.g., My Laptop, Office Desktop">
+          <mat-icon matSuffix>devices</mat-icon>
+          <mat-error *ngIf="registrationForm.get('deviceName')?.hasError('required')">
+            Device name is required
+          </mat-error>
+          <mat-error *ngIf="registrationForm.get('deviceName')?.hasError('minlength')">
+            Device name must be at least 2 characters
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Operating System</mat-label>
+          <mat-select formControlName="operatingSystem">
+            <mat-option *ngFor="let os of operatingSystems" [value]="os">
+              {{ os }}
+            </mat-option>
+          </mat-select>
+          <mat-error *ngIf="registrationForm.get('operatingSystem')?.hasError('required')">
+            Operating system is required
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>IP Address (Optional)</mat-label>
+          <input matInput formControlName="ipAddress" placeholder="e.g., 192.168.1.100">
+          <mat-icon matSuffix>language</mat-icon>
+          <mat-error *ngIf="registrationForm.get('ipAddress')?.hasError('pattern')">
+            Please enter a valid IP address
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>MAC Address (Optional)</mat-label>
+          <input matInput formControlName="macAddress" placeholder="e.g., 00:1A:2B:3C:4D:5E">
+          <mat-icon matSuffix>settings_ethernet</mat-icon>
+        </mat-form-field>
+      </div>
+
+      <div class="form-actions">
+        <button mat-stroked-button type="button" (click)="onCancel()" [disabled]="loading">
+          Cancel
+        </button>
+        <button mat-raised-button color="primary" type="submit" 
+                [disabled]="!registrationForm.valid || loading" class="submit-button">
+          <app-loading-spinner *ngIf="loading" [diameter]="20" [message]="''"></app-loading-spinner>
+          <span *ngIf="!loading">Register Device</span>
+        </button>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>

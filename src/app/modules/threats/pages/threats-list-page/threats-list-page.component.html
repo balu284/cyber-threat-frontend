@@ -1,0 +1,125 @@
+<div class="threats-list-container">
+  <div class="page-header">
+    <h1>Threat Intelligence</h1>
+    <button mat-raised-button color="primary" (click)="refreshThreats()">
+      <mat-icon>refresh</mat-icon>
+      Refresh Data
+    </button>
+  </div>
+
+  <!-- Filters -->
+  <mat-card class="filters-card">
+    <mat-card-content>
+      <div class="filters-grid">
+       <mat-form-field appearance="outline" class="search-field">
+  <mat-label>Search Threats</mat-label>
+  <input matInput [formControl]="searchControl" (keyup.enter)="searchThreats()" 
+         placeholder="Search by indicator or description...">
+  <button mat-icon-button matSuffix (click)="searchThreats()">
+    <mat-icon>search</mat-icon>
+  </button>
+</mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Type</mat-label>
+          <mat-select [(value)]="selectedType" (selectionChange)="applyFilter()">
+            <mat-option *ngFor="let type of indicatorTypes" [value]="type.value">
+              {{ type.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Severity</mat-label>
+          <mat-select [(value)]="selectedSeverity" (selectionChange)="applyFilter()">
+            <mat-option *ngFor="let severity of severityLevels" [value]="severity.value">
+              {{ severity.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <button mat-stroked-button (click)="clearFilters()" class="clear-filters">
+          <mat-icon>clear</mat-icon>
+          Clear Filters
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Threats Table -->
+  <mat-card>
+    <mat-card-content>
+      <app-loading-spinner *ngIf="loading"></app-loading-spinner>
+
+      <div *ngIf="!loading" class="table-container">
+        <table mat-table [dataSource]="dataSource" matSort class="threats-table">
+          
+          <!-- Indicator Column -->
+          <ng-container matColumnDef="indicator">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Indicator</th>
+            <td mat-cell *matCellDef="let threat" class="indicator-cell">
+              <code class="indicator-text">{{ threat.indicator }}</code>
+            </td>
+          </ng-container>
+
+          <!-- Type Column -->
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Type</th>
+            <td mat-cell *matCellDef="let threat">
+              <span class="type-badge" [class]="'type-' + threat.type.toLowerCase()">
+                {{ getTypeLabel(threat.type) }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Severity Column -->
+          <ng-container matColumnDef="severity">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Severity</th>
+            <td mat-cell *matCellDef="let threat">
+              <app-threat-severity-badge [severity]="threat.severity"></app-threat-severity-badge>
+            </td>
+          </ng-container>
+
+          <!-- Source Column -->
+          <ng-container matColumnDef="sourceFeed">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Source</th>
+            <td mat-cell *matCellDef="let threat" class="source-cell">
+              {{ threat.sourceFeed }}
+            </td>
+          </ng-container>
+
+          <!-- Last Seen Column -->
+          <ng-container matColumnDef="lastSeen">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Last Seen</th>
+            <td mat-cell *matCellDef="let threat" class="date-cell">
+              {{ threat.lastSeen | date:'medium' }}
+            </td>
+          </ng-container>
+
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let threat">
+              <button mat-icon-button color="primary" [routerLink]="['/threats/details', threat.id]">
+                <mat-icon>visibility</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+
+        <mat-paginator [length]="totalThreats" [pageSize]="pageSize" [pageIndex]="currentPage"
+                      (page)="onPageChange($event)" [pageSizeOptions]="[5, 10, 20, 50]">
+        </mat-paginator>
+
+        <div *ngIf="dataSource.data.length === 0" class="no-data">
+          <mat-icon>search_off</mat-icon>
+          <h3>No threats found</h3>
+          <p>Try adjusting your search criteria or refresh the data.</p>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

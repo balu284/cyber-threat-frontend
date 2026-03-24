@@ -1,0 +1,239 @@
+.download-container {
+  padding: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+
+  .back-button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  h1 {
+    margin: 0;
+    color: #333;
+  }
+}
+
+.content-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.download-card {
+  .header-icon {
+    margin-right: 1rem;
+    
+    mat-icon {
+      font-size: 40px;
+      width: 40px;
+      height: 40px;
+    }
+  }
+
+  .features {
+    margin: 2rem 0;
+
+    h3 {
+      color: #333;
+      margin-bottom: 1rem;
+    }
+
+    .feature-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      
+      mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+      }
+      
+      span {
+        color: #666;
+      }
+    }
+  }
+
+  .os-selector {
+    margin: 2rem 0;
+
+    h3 {
+      color: #333;
+      margin-bottom: 1rem;
+    }
+
+    .os-buttons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .os-button {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      height: auto;
+      justify-content: flex-start;
+
+      mat-icon {
+        font-size: 24px;
+        width: 24px;
+        height: 24px;
+      }
+
+      .os-info {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+
+        .os-name {
+          font-weight: 500;
+        }
+
+        .os-size {
+          font-size: 0.8rem;
+          opacity: 0.8;
+        }
+      }
+
+      &.windows {
+        background: #0078d7;
+      }
+      
+      &.mac {
+        background: #555;
+      }
+      
+      &.linux {
+        background: #f60;
+      }
+    }
+  }
+
+  .release-info {
+    text-align: center;
+    color: #666;
+    font-size: 0.9rem;
+    
+    .release-date {
+      margin-bottom: 0.25rem;
+    }
+    
+    .supported-os {
+      color: #999;
+    }
+  }
+}
+
+.instructions-card {
+  mat-card-header {
+    align-items: center;
+    gap: 0.5rem;
+
+    mat-icon {
+      font-size: 24px;
+      width: 24px;
+      height: 24px;
+    }
+  }
+
+  .instruction-steps {
+    margin: 0;
+    padding-left: 1.5rem;
+
+    li {
+      margin-bottom: 0.5rem;
+      color: #666;
+
+      code {
+        background: #f5f5f5;
+        padding: 0.2rem 0.4rem;
+        border-radius: 4px;
+        font-family: monospace;
+      }
+    }
+  }
+}
+
+.next-steps-card {
+  .steps-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin: 1rem 0;
+  }
+
+  .timeline-step {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+
+    .step-number {
+      width: 30px;
+      height: 30px;
+      background: #3f51b5;
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .step-content {
+      flex: 1;
+
+      h4 {
+        margin: 0 0 0.25rem 0;
+        color: #333;
+      }
+
+      p {
+        margin: 0;
+        color: #666;
+      }
+    }
+  }
+
+  .check-devices {
+    width: 100%;
+    margin-top: 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .download-container {
+    padding: 1rem;
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .feature-list {
+    grid-template-columns: 1fr !important;
+  }
+
+  .os-buttons {
+    grid-template-columns: 1fr !important;
+  }
+}

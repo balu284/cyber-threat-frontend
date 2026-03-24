@@ -1,0 +1,89 @@
+<div class="gmail-connect-container">
+  <mat-card class="gmail-card">
+    <mat-card-header>
+      <div class="header-icon">
+        <mat-icon>email</mat-icon>
+      </div>
+      <mat-card-title>Gmail Security Monitor</mat-card-title>
+      <mat-card-subtitle>Get alerts when someone logs into your Gmail</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- Not Connected State -->
+      <div *ngIf="!status.connected" class="not-connected">
+        <div class="feature-list">
+          <div class="feature-item">
+            <mat-icon color="primary">check_circle</mat-icon>
+            <span>Real-time alerts for new logins</span>
+          </div>
+          <div class="feature-item">
+            <mat-icon color="primary">check_circle</mat-icon>
+            <span>Track all devices accessing your account</span>
+          </div>
+          <div class="feature-item">
+            <mat-icon color="primary">check_circle</mat-icon>
+            <span>Block suspicious devices instantly</span>
+          </div>
+        </div>
+
+        <button mat-raised-button 
+                color="primary" 
+                class="connect-btn"
+                (click)="connectGmail()"
+                [disabled]="loading">
+          <mat-icon>email</mat-icon>
+          <span *ngIf="!loading">Connect Gmail Account</span>
+          <mat-spinner diameter="20" *ngIf="loading"></mat-spinner>
+        </button>
+
+        <p class="privacy-note">
+          <mat-icon>info</mat-icon>
+          We only monitor login activity, never read your emails
+        </p>
+      </div>
+
+      <!-- Connected State -->
+      <div *ngIf="status.connected" class="connected">
+        <div class="status-header">
+          <mat-icon class="success-icon">check_circle</mat-icon>
+          <div class="status-info">
+            <h3>Gmail Connected</h3>
+            <p class="email">{{ status.email }}</p>
+          </div>
+        </div>
+
+        <div class="status-details">
+          <div class="detail-item">
+            <span class="label">Monitoring Status:</span>
+            <span class="value" [class.active]="status.monitoring">
+              {{ status.monitoring ? 'Active' : 'Inactive' }}
+            </span>
+          </div>
+          <div class="detail-item" *ngIf="alertsCount > 0">
+            <span class="label">Pending Alerts:</span>
+            <span class="value alert-count">{{ alertsCount }}</span>
+          </div>
+        </div>
+
+        <div class="action-buttons">
+          <button mat-raised-button 
+                  color="warn" 
+                  class="disconnect-btn"
+                  (click)="disconnectGmail()"
+                  [disabled]="loading">
+            <mat-icon>link_off</mat-icon>
+            Disconnect
+          </button>
+          
+          <button mat-stroked-button
+                  color="primary"
+                  routerLink="/security/gmail-alerts"
+                  *ngIf="alertsCount > 0">
+            <mat-icon>notifications_active</mat-icon>
+            View Alerts ({{ alertsCount }})
+          </button>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

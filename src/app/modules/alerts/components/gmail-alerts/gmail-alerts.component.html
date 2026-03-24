@@ -1,0 +1,103 @@
+<div class="gmail-alerts-container">
+  <div class="page-header">
+    <h1>
+      <mat-icon>email</mat-icon>
+      Gmail Security Alerts
+    </h1>
+    <button mat-stroked-button (click)="loadAlerts()" [disabled]="loading">
+      <mat-icon>refresh</mat-icon>
+      Refresh
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-state">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>Loading alerts...</p>
+  </div>
+
+  <!-- No Alerts State -->
+  <div *ngIf="!loading && alerts.length === 0" class="no-alerts">
+    <mat-icon>security</mat-icon>
+    <h2>No Alerts</h2>
+    <p>Your Gmail account is secure. No suspicious logins detected.</p>
+    <button mat-raised-button color="primary" routerLink="/settings">
+      <mat-icon>settings</mat-icon>
+      Go to Settings
+    </button>
+  </div>
+
+  <!-- Alerts List -->
+  <div *ngIf="!loading && alerts.length > 0" class="alerts-list">
+    <div *ngFor="let alert of alerts" class="alert-card">
+      <div class="alert-header">
+        <div class="alert-icon">
+          <mat-icon [style.color]="'#f44336'">warning</mat-icon>
+        </div>
+        <div class="alert-title">
+          <h3>New Login Detected</h3>
+          <span class="alert-time">{{ getTimeAgo(alert.firstSeen) }}</span>
+        </div>
+      </div>
+
+      <div class="alert-details">
+        <div class="detail-row">
+          <mat-icon>{{ getDeviceIcon(alert.deviceType) }}</mat-icon>
+          <div class="detail-content">
+            <strong>{{ alert.deviceName || 'Unknown Device' }}</strong>
+            <span>{{ alert.deviceType }} • {{ alert.operatingSystem }} • {{ alert.browser }}</span>
+          </div>
+        </div>
+
+        <div class="detail-row" *ngIf="alert.location">
+          <mat-icon>location_on</mat-icon>
+          <div class="detail-content">
+            <strong>{{ alert.location }}</strong>
+            <span *ngIf="alert.city || alert.country">{{ alert.city }}, {{ alert.country }}</span>
+          </div>
+        </div>
+
+        <div class="detail-row">
+          <mat-icon>computer</mat-icon>
+          <div class="detail-content">
+            <strong>Device ID</strong>
+            <span class="device-id">{{ alert.deviceId }}</span>
+          </div>
+        </div>
+
+        <div class="detail-row" *ngIf="alert.ipAddress">
+          <mat-icon>language</mat-icon>
+          <div class="detail-content">
+            <strong>IP Address</strong>
+            <span>{{ alert.ipAddress }}</span>
+          </div>
+        </div>
+
+        <div class="detail-row">
+          <mat-icon>schedule</mat-icon>
+          <div class="detail-content">
+            <strong>First Seen</strong>
+            <span>{{ alert.firstSeen | date:'medium' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert-actions">
+        <button mat-raised-button 
+                color="primary" 
+                class="verify-btn"
+                (click)="verifyDevice(alert)">
+          <mat-icon>check_circle</mat-icon>
+          Yes, it was me
+        </button>
+        <button mat-raised-button 
+                color="warn" 
+                class="block-btn"
+                (click)="blockDevice(alert)">
+          <mat-icon>block</mat-icon>
+          No, block it
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

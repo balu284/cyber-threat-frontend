@@ -1,0 +1,31 @@
+<div class="threat-map-container">
+  <div class="map-header">
+    <h3>Global Threat Distribution</h3>
+    <button mat-icon-button (click)="refreshMap()" title="Refresh Map" [disabled]="loading">
+      <mat-icon [class.spinning]="loading">refresh</mat-icon>
+    </button>
+  </div>
+  
+  <div class="map-legend">
+    <div class="legend-item">
+      <span class="dot critical"></span> Critical
+    </div>
+    <div class="legend-item">
+      <span class="dot high"></span> High
+    </div>
+    <div class="legend-item">
+      <span class="dot medium"></span> Medium
+    </div>
+    <div class="legend-item">
+      <span class="dot low"></span> Low
+    </div>
+  </div>
+
+  <div #mapContainer class="map-container"></div>
+
+  <div class="map-footer">
+    <small *ngIf="loading">Loading threat data...</small>
+    <small *ngIf="!loading && threats.length === 0">No threats to display</small>
+    <small *ngIf="!loading && threats.length > 0">Showing {{ threats.length }} threats</small>
+  </div>
+</div>

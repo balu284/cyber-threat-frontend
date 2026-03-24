@@ -1,0 +1,204 @@
+<div class="download-container">
+  <!-- Header -->
+  <div class="page-header">
+    <button mat-stroked-button routerLink="/devices" class="back-button">
+      <mat-icon>arrow_back</mat-icon>
+      Back to Devices
+    </button>
+    <h1>Download Protection Agent</h1>
+  </div>
+
+  <div class="content-grid">
+    <!-- Main Download Card -->
+    <mat-card class="download-card">
+      <mat-card-header>
+        <div class="header-icon">
+          <mat-icon color="primary">security</mat-icon>
+        </div>
+        <mat-card-title>Cyber Threat Protection Agent</mat-card-title>
+        <mat-card-subtitle>Version {{ agentInfo?.version || '1.0.0' }}</mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="features">
+          <h3>Why install the agent?</h3>
+          <div class="feature-list">
+            <div class="feature-item">
+              <mat-icon color="primary">check_circle</mat-icon>
+              <span>Real-time threat detection on YOUR device</span>
+            </div>
+            <div class="feature-item">
+              <mat-icon color="primary">check_circle</mat-icon>
+              <span>Automatic device registration with your account</span>
+            </div>
+            <div class="feature-item">
+              <mat-icon color="primary">check_circle</mat-icon>
+              <span>See personalized threats in your dashboard</span>
+            </div>
+            <div class="feature-item">
+              <mat-icon color="primary">check_circle</mat-icon>
+              <span>24/7 protection with automatic updates</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="os-selector">
+          <h3>Select your operating system:</h3>
+          <div class="os-buttons">
+            <button mat-raised-button 
+                    color="primary" 
+                    (click)="downloadAgent('windows')"
+                    [disabled]="downloading"
+                    class="os-button windows">
+              <mat-icon>windows</mat-icon>
+              <div class="os-info">
+                <span class="os-name">Windows</span>
+                <span class="os-size">{{ agentInfo?.fileSizes?.windows || '15 MB' }}</span>
+              </div>
+            </button>
+
+            <button mat-raised-button 
+                    color="primary" 
+                    (click)="downloadAgent('mac')"
+                    [disabled]="downloading"
+                    class="os-button mac">
+              <mat-icon>apple</mat-icon>
+              <div class="os-info">
+                <span class="os-name">macOS</span>
+                <span class="os-size">{{ agentInfo?.fileSizes?.mac || '18 MB' }}</span>
+              </div>
+            </button>
+
+            <button mat-raised-button 
+                    color="primary" 
+                    (click)="downloadAgent('linux')"
+                    [disabled]="downloading"
+                    class="os-button linux">
+              <mat-icon>code</mat-icon>
+              <div class="os-info">
+                <span class="os-name">Linux</span>
+                <span class="os-size">{{ agentInfo?.fileSizes?.linux || '12 MB' }}</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="release-info" *ngIf="agentInfo">
+          <p class="release-date">Released: {{ agentInfo.releaseDate }}</p>
+          <p class="supported-os">Supports: {{ agentInfo.supportedOS?.join(' • ') }}</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Instructions Card -->
+    <mat-card class="instructions-card">
+      <mat-card-header>
+        <mat-icon color="accent">info</mat-icon>
+        <mat-card-title>Installation Guide</mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+        <mat-accordion>
+          <mat-expansion-panel expanded>
+            <mat-expansion-panel-header>
+              <mat-panel-title>
+                <mat-icon>windows</mat-icon>
+                Windows Installation
+              </mat-panel-title>
+            </mat-expansion-panel-header>
+            <ol class="instruction-steps">
+              <li>Download the Windows agent</li>
+              <li>Right-click the .exe file and select "Run as Administrator"</li>
+              <li>If SmartScreen appears, click "More info" then "Run anyway"</li>
+              <li>Agent will start automatically in system tray</li>
+              <li>Your device will appear in dashboard within 1 minute</li>
+            </ol>
+          </mat-expansion-panel>
+
+          <mat-expansion-panel>
+            <mat-expansion-panel-header>
+              <mat-panel-title>
+                <mat-icon>apple</mat-icon>
+                macOS Installation
+              </mat-panel-title>
+            </mat-expansion-panel-header>
+            <ol class="instruction-steps">
+              <li>Download the macOS agent (.dmg file)</li>
+              <li>Open the downloaded .dmg file</li>
+              <li>Drag the app to your Applications folder</li>
+              <li>Right-click the app and select "Open" (first time only)</li>
+              <li>Agent will start automatically</li>
+            </ol>
+          </mat-expansion-panel>
+
+          <mat-expansion-panel>
+            <mat-expansion-panel-header>
+              <mat-panel-title>
+                <mat-icon>code</mat-icon>
+                Linux Installation
+              </mat-panel-title>
+            </mat-expansion-panel-header>
+            <ol class="instruction-steps">
+              <li>Download the Linux agent (.deb package)</li>
+              <li>Open terminal in download folder</li>
+              <li>Run: <code>sudo dpkg -i cyberthreat-agent.deb</code></li>
+              <li>Run: <code>sudo apt-get install -f</code> (if needed)</li>
+              <li>Agent service starts automatically</li>
+            </ol>
+          </mat-expansion-panel>
+        </mat-accordion>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- What Happens Next Card -->
+    <mat-card class="next-steps-card">
+      <mat-card-header>
+        <mat-icon color="primary">rocket_launch</mat-icon>
+        <mat-card-title>What Happens After Installation?</mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="steps-timeline">
+          <div class="timeline-step">
+            <div class="step-number">1</div>
+            <div class="step-content">
+              <h4>Agent Starts</h4>
+              <p>Runs in background, monitoring your system</p>
+            </div>
+          </div>
+
+          <div class="timeline-step">
+            <div class="step-number">2</div>
+            <div class="step-content">
+              <h4>Auto-Registration</h4>
+              <p>Agent automatically registers with YOUR account</p>
+            </div>
+          </div>
+
+          <div class="timeline-step">
+            <div class="step-number">3</div>
+            <div class="step-content">
+              <h4>Device Appears</h4>
+              <p>Your computer shows up in "My Devices" page</p>
+            </div>
+          </div>
+
+          <div class="timeline-step">
+            <div class="step-number">4</div>
+            <div class="step-content">
+              <h4>Real-time Protection</h4>
+              <p>Threats detected on YOUR device appear in dashboard</p>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions>
+        <button mat-raised-button color="primary" routerLink="/devices" class="check-devices">
+          <mat-icon>refresh</mat-icon>
+          Check My Devices
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+</div>

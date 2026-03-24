@@ -1,0 +1,139 @@
+<div class="system-stats-container">
+  <app-loading-spinner *ngIf="loading" message="Loading system statistics..."></app-loading-spinner>
+
+  <div *ngIf="!loading && stats" class="stats-content">
+    
+    <!-- Main Statistics -->
+    <div class="stats-grid">
+      <mat-card class="stat-card total-threats">
+        <mat-card-header>
+          <mat-card-title>Total Threats</mat-card-title>
+          <mat-icon mat-card-avatar color="warn">security</mat-icon>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="stat-number">{{ stats.totalThreats || 0 }}</div>
+          <div class="stat-trend">
+            <mat-icon>trending_up</mat-icon>
+            <span>Active threat indicators</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card critical-threats">
+        <mat-card-header>
+          <mat-card-title>Critical Threats</mat-card-title>
+          <mat-icon mat-card-avatar color="warn">new_releases</mat-icon>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="stat-number critical">{{ stats.criticalThreats || 0 }}</div>
+          <div class="stat-trend">
+            <span>Requires immediate attention</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card threat-distribution">
+        <mat-card-header>
+          <mat-card-title>Threat Distribution</mat-card-title>
+          <mat-icon mat-card-avatar color="primary">pie_chart</mat-icon>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="distribution-list">
+            <div class="distribution-item">
+              <span class="dist-label">IP Addresses</span>
+              <span class="dist-value">{{ stats.ipThreats || 0 }}</span>
+              <div class="dist-bar">
+                <div class="dist-fill" [style.width.%]="getThreatPercentage('ipThreats')"></div>
+              </div>
+            </div>
+            <div class="distribution-item">
+              <span class="dist-label">Domains</span>
+              <span class="dist-value">{{ stats.domainThreats || 0 }}</span>
+              <div class="dist-bar">
+                <div class="dist-fill" [style.width.%]="getThreatPercentage('domainThreats')"></div>
+              </div>
+            </div>
+            <div class="distribution-item">
+              <span class="dist-label">URLs</span>
+              <span class="dist-value">{{ stats.urlThreats || 0 }}</span>
+              <div class="dist-bar">
+                <div class="dist-fill" [style.width.%]="getThreatPercentage('urlThreats')"></div>
+              </div>
+            </div>
+            <div class="distribution-item">
+              <span class="dist-label">File Hashes</span>
+              <span class="dist-value">{{ stats.hashThreats || 0 }}</span>
+              <div class="dist-bar">
+                <div class="dist-fill" [style.width.%]="getThreatPercentage('hashThreats')"></div>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- System Information & Threat Sources -->
+    <div class="info-grid">
+      <!-- System Information -->
+      <mat-card class="info-card">
+        <mat-card-header>
+          <mat-card-title>System Information</mat-card-title>
+          <mat-icon mat-card-avatar color="primary">info</mat-icon>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="info-list">
+            <div class="info-item">
+              <strong>Version:</strong>
+              <span>{{ systemInfo.version }}</span>
+            </div>
+            <div class="info-item">
+              <strong>Uptime:</strong>
+              <span>{{ systemInfo.uptime }}</span>
+            </div>
+            <div class="info-item">
+              <strong>Last Backup:</strong>
+              <span>{{ systemInfo.lastBackup }}</span>
+            </div>
+            <div class="info-item">
+              <strong>Database Size:</strong>
+              <span>{{ systemInfo.databaseSize }}</span>
+            </div>
+            <div class="info-item">
+              <strong>Active Users:</strong>
+              <span>{{ systemInfo.activeUsers }}</span>
+            </div>
+            <div class="info-item">
+              <strong>Total Devices:</strong>
+              <span>{{ systemInfo.totalDevices }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Threat Sources -->
+      <mat-card class="info-card">
+        <mat-card-header>
+          <mat-card-title>Threat Intelligence Sources</mat-card-title>
+          <mat-icon mat-card-avatar color="accent">source</mat-icon>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="sources-list">
+            <div *ngFor="let source of threatSources" class="source-item">
+              <div class="source-header">
+                <span class="source-name">{{ source.name }}</span>
+                <span class="source-type">{{ source.type }}</span>
+              </div>
+              <div class="source-url">
+                <a [href]="source.url" target="_blank" class="source-link">
+                  {{ source.url }}
+                  <mat-icon>open_in_new</mat-icon>
+                </a>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+  </div>
+</div>

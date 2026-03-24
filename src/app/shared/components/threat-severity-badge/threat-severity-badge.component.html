@@ -1,0 +1,4 @@
+<div class="severity-badge" [class]="getSeverityClass()">
+  <mat-icon class="severity-icon">{{ getSeverityIcon() }}</mat-icon>
+  <span class="severity-text" *ngIf="showText">{{ severity }}</span>
+</div>

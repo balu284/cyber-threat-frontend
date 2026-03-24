@@ -1,0 +1,339 @@
+<div class="login-history-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <h1>Security Dashboard</h1>
+      <p class="subtitle">Monitor and manage all access to your account</p>
+    </div>
+    <div class="header-actions">
+      <button mat-stroked-button (click)="refreshData()" [disabled]="loading">
+        <mat-icon>refresh</mat-icon>
+        Refresh
+      </button>
+      <button mat-raised-button color="warn" (click)="terminateAllOtherSessions()">
+        <mat-icon>logout</mat-icon>
+        Logout All Others
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <mat-card class="stat-card total">
+      <div class="stat-icon">
+        <mat-icon>history</mat-icon>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ stats.totalLogins }}</div>
+        <div class="stat-label">Total Logins</div>
+      </div>
+    </mat-card>
+
+    <mat-card class="stat-card devices">
+      <div class="stat-icon">
+        <mat-icon>devices</mat-icon>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ stats.uniqueDevices }}</div>
+        <div class="stat-label">Unique Devices</div>
+      </div>
+    </mat-card>
+
+    <mat-card class="stat-card locations">
+      <div class="stat-icon">
+        <mat-icon>public</mat-icon>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ stats.uniqueLocations }}</div>
+        <div class="stat-label">Locations</div>
+      </div>
+    </mat-card>
+
+    <mat-card class="stat-card alerts" [class.has-alerts]="stats.alertsToday > 0">
+      <div class="stat-icon">
+        <mat-icon>notifications_active</mat-icon>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ stats.alertsToday }}</div>
+        <div class="stat-label">Alerts Today</div>
+      </div>
+      <div class="stat-badge" *ngIf="unreadAlerts > 0">{{ unreadAlerts }}</div>
+    </mat-card>
+  </div>
+
+  <!-- Tab Navigation -->
+  <div class="tab-navigation">
+    <button class="tab-btn" [class.active]="activeTab === 'sessions'" (click)="switchTab('sessions')">
+      <mat-icon>history</mat-icon>
+      Login Sessions
+      <span class="badge" *ngIf="stats.suspiciousCount > 0">{{ stats.suspiciousCount }}</span>
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'alerts'" (click)="switchTab('alerts')">
+      <mat-icon>warning</mat-icon>
+      Gmail Alerts
+      <span class="badge warning" *ngIf="unreadAlerts > 0">{{ unreadAlerts }}</span>
+    </button>
+  </div>
+
+  <!-- Current Session Card (only visible in sessions tab) -->
+  <mat-card class="current-session-card" *ngIf="currentSession && activeTab === 'sessions'">
+    <mat-card-header>
+      <div class="session-icon current">
+        <mat-icon>flash_on</mat-icon>
+      </div>
+      <div class="session-info">
+        <mat-card-title>Current Session</mat-card-title>
+        <mat-card-subtitle>You're logged in on this device</mat-card-subtitle>
+      </div>
+      <div class="session-badge current">CURRENT</div>
+    </mat-card-header>
+    
+    <mat-card-content>
+      <div class="session-details">
+        <div class="detail-item">
+          <div class="detail-label">
+            <mat-icon>computer</mat-icon>
+            <span>Device</span>
+          </div>
+          <div class="detail-value">{{ currentSession.deviceInfo }}</div>
+        </div>
+        
+        <div class="detail-item">
+          <div class="detail-label">
+            <mat-icon>language</mat-icon>
+            <span>IP Address</span>
+          </div>
+          <div class="detail-value">{{ currentSession.ipAddress }}</div>
+        </div>
+        
+        <div class="detail-item">
+          <div class="detail-label">
+            <mat-icon>location_on</mat-icon>
+            <span>Location</span>
+          </div>
+          <div class="detail-value location">
+            <span class="flag">{{ getCountryFlag(currentSession.country) }}</span>
+            {{ currentSession.location }}
+          </div>
+        </div>
+        
+        <div class="detail-item">
+          <div class="detail-label">
+            <mat-icon>schedule</mat-icon>
+            <span>Logged in</span>
+          </div>
+          <div class="detail-value">{{ formatTimeAgo(currentSession.timestamp) }}</div>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Filters Panel -->
+  <div class="filters-panel" *ngIf="showFilters">
+    <mat-card>
+      <mat-card-content>
+        <div class="filters-grid">
+          <mat-form-field appearance="outline" class="search-field">
+            <mat-label>Search</mat-label>
+            <input matInput [(ngModel)]="searchText" placeholder="Search by location, device, IP...">
+            <mat-icon matSuffix>search</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="status-field" *ngIf="activeTab === 'sessions'">
+            <mat-label>Status</mat-label>
+            <mat-select [(value)]="filterStatus">
+              <mat-option value="ALL">All Sessions</mat-option>
+              <mat-option value="CURRENT">Current</mat-option>
+              <mat-option value="ACTIVE">Active</mat-option>
+              <mat-option value="SUSPICIOUS">Suspicious</mat-option>
+              <mat-option value="BLOCKED">Blocked</mat-option>
+              <mat-option value="EXPIRED">Expired</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <button mat-stroked-button (click)="clearFilters()">
+            <mat-icon>clear</mat-icon>
+            Clear
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-container" *ngIf="loading">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Loading security data...</p>
+  </div>
+
+  <!-- CONTENT FOR SESSIONS TAB -->
+  <div class="sessions-content" *ngIf="!loading && activeTab === 'sessions'">
+    
+    <!-- Sessions List -->
+    <div class="sessions-list">
+      <div *ngFor="let session of filteredSessions" 
+           class="session-item" 
+           [class]="getStatusClass(session.status)"
+           [class.current]="isCurrentSession(session)">
+        
+        <div class="session-status">
+          <mat-icon [style.color]="getStatusColor(session.status)">
+            {{ getStatusIcon(session.status) }}
+          </mat-icon>
+        </div>
+        
+        <div class="session-device-icon">
+          <div class="device-icon">
+            <mat-icon>{{ getDeviceIcon(session.deviceInfo) }}</mat-icon>
+          </div>
+        </div>
+        
+        <div class="session-content">
+          <div class="session-header">
+            <div class="device-info">
+              <span class="browser">{{ session.browser }}</span>
+              <span class="os">{{ session.os }}</span>
+            </div>
+            <div class="session-time">{{ formatTimeAgo(session.timestamp) }}</div>
+          </div>
+          
+          <div class="session-details-row">
+            <div class="detail-chip location">
+              <span class="flag">{{ getCountryFlag(session.country) }}</span>
+              <span>{{ session.location }}</span>
+            </div>
+            
+            <div class="detail-chip ip">
+              <mat-icon>dns</mat-icon>
+              <span>{{ session.ipAddress }}</span>
+            </div>
+            
+            <div class="detail-chip device">
+              <mat-icon>{{ getDeviceIcon(session.deviceInfo) }}</mat-icon>
+              <span>{{ session.deviceInfo | slice:0:30 }}...</span>
+            </div>
+            
+            <div class="detail-chip status" [style.background]="getStatusColor(session.status) + '20'"
+                 [style.color]="getStatusColor(session.status)">
+              {{ session.status }}
+            </div>
+          </div>
+        </div>
+        
+        <div class="session-actions" *ngIf="!isCurrentSession(session)">
+          <button mat-icon-button [matMenuTriggerFor]="menu" class="action-btn">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #menu="matMenu">
+            <button mat-menu-item (click)="terminateSession(session.id)">
+              <mat-icon>logout</mat-icon>
+              <span>Terminate Session</span>
+            </button>
+            <button mat-menu-item (click)="blockSessionDevice(session.id)" class="warn-action">
+              <mat-icon color="warn">block</mat-icon>
+              <span>Block Device</span>
+            </button>
+          </mat-menu>
+        </div>
+        
+        <div class="current-badge" *ngIf="isCurrentSession(session)">CURRENT</div>
+      </div>
+
+      <div class="no-results" *ngIf="filteredSessions.length === 0">
+        <mat-icon>search_off</mat-icon>
+        <h3>No sessions found</h3>
+        <p>Try adjusting your filters</p>
+        <button mat-stroked-button (click)="clearFilters()">Clear Filters</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT FOR ALERTS TAB -->
+  <div class="alerts-content" *ngIf="!loadingAlerts && activeTab === 'alerts'">
+    
+    <!-- Alerts Header -->
+    <div class="alerts-header">
+      <h2>Gmail Access Alerts</h2>
+      <div class="alerts-actions">
+        <button mat-stroked-button (click)="markAllAlertsAsRead()" *ngIf="unreadAlerts > 0">
+          <mat-icon>done_all</mat-icon>
+          Mark All Read
+        </button>
+        <span class="unread-badge" *ngIf="unreadAlerts > 0">{{ unreadAlerts }} unread</span>
+      </div>
+    </div>
+
+    <!-- Alerts List -->
+    <div class="alerts-list">
+      <div *ngFor="let alert of filteredAlerts" 
+           class="alert-item" 
+           [class.unread]="!alert.read"
+           [class.suspicious]="alert.suspicious">
+        
+        <div class="alert-icon">
+          <mat-icon [style.color]="alert.suspicious ? '#f44336' : '#ff9800'">
+            {{ alert.suspicious ? 'warning' : 'info' }}
+          </mat-icon>
+        </div>
+        
+        <div class="alert-content">
+          <div class="alert-header">
+            <span class="alert-title">
+              {{ alert.suspicious ? '⚠️ Suspicious Gmail Access Detected!' : '📧 New Gmail Access' }}
+            </span>
+            <span class="alert-time">{{ formatTimeAgo(alert.timestamp) }}</span>
+          </div>
+          
+          <div class="alert-details">
+            <div class="detail-row">
+              <mat-icon>computer</mat-icon>
+              <span><strong>Device:</strong> {{ alert.deviceInfo }}</span>
+            </div>
+            <div class="detail-row">
+              <mat-icon>location_on</mat-icon>
+              <span><strong>Location:</strong> 
+                <span class="flag">{{ getCountryFlag(alert.location.split(', ')[1]) }}</span>
+                {{ alert.location }}
+              </span>
+            </div>
+            <div class="detail-row">
+              <mat-icon>dns</mat-icon>
+              <span><strong>IP:</strong> {{ alert.ipAddress }}</span>
+            </div>
+          </div>
+          
+          <div class="alert-footer" *ngIf="!alert.read">
+            <div class="alert-actions">
+              <button mat-raised-button color="primary" (click)="verifyAlert(alert.id)">
+                <mat-icon>check_circle</mat-icon>
+                This was me
+              </button>
+              <button mat-raised-button color="warn" (click)="blockDevice(alert.id)">
+                <mat-icon>block</mat-icon>
+                Block Device
+              </button>
+            </div>
+          </div>
+          
+          <div class="alert-resolved" *ngIf="alert.read">
+            <mat-icon color="primary">check_circle</mat-icon>
+            <span>Action taken - Device {{ alert.suspicious ? 'blocked' : 'verified' }}</span>
+          </div>
+        </div>
+        
+        <div class="alert-badge" *ngIf="!alert.read">NEW</div>
+      </div>
+
+      <div class="no-alerts" *ngIf="filteredAlerts.length === 0">
+        <mat-icon>security</mat-icon>
+        <h3>No alerts</h3>
+        <p>Your Gmail account is secure</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toggle Filters Button -->
+  <button class="filter-toggle" (click)="toggleFilters()" mat-fab color="primary" matTooltip="Toggle filters">
+    <mat-icon>filter_list</mat-icon>
+  </button>
+</div>

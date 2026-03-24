@@ -1,0 +1,125 @@
+<div class="indicator-check-container">
+  <div class="page-header">
+    <h1>Check Threat Indicator</h1>
+    <button mat-stroked-button routerLink="/threats">
+      <mat-icon>arrow_back</mat-icon>
+      Back to Threats
+    </button>
+  </div>
+
+  <div class="check-content">
+    <!-- Check Form -->
+    <mat-card class="check-form-card">
+      <mat-card-header>
+        <mat-card-title>Check Indicator</mat-card-title>
+        <mat-card-subtitle>Verify if an indicator is known to be malicious</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <form [formGroup]="checkForm" (ngSubmit)="onSubmit()" class="check-form">
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="type-field">
+              <mat-label>Indicator Type</mat-label>
+              <mat-select formControlName="type">
+                <mat-option *ngFor="let type of indicatorTypes" [value]="type.value">
+                  {{ type.label }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="indicator-field">
+              <mat-label>Indicator</mat-label>
+              <input matInput formControlName="indicator" [placeholder]="getPlaceholder()" required>
+              <mat-error *ngIf="checkForm.get('indicator')?.hasError('required')">
+                Indicator is required
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="form-actions">
+            <button mat-raised-button color="primary" type="submit" 
+                    [disabled]="!checkForm.valid || loading" class="check-button">
+              <app-loading-spinner *ngIf="loading" [diameter]="20" [message]="''"></app-loading-spinner>
+              <span *ngIf="!loading">Check Indicator</span>
+            </button>
+            <button mat-stroked-button type="button" (click)="clearForm()">
+              Clear
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Results -->
+    <div *ngIf="checkResult" class="results-section">
+      <mat-card [class]="checkResult.isMalicious ? 'malicious-result' : 'clean-result'">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon class="result-icon">
+              {{ checkResult.isMalicious ? 'warning' : 'check_circle' }}
+            </mat-icon>
+            {{ checkResult.isMalicious ? 'Malicious Indicator Found' : 'No Threats Detected' }}
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="result-details">
+            <div class="result-item">
+              <strong>Indicator:</strong>
+              <code class="indicator">{{ checkResult.indicator }}</code>
+            </div>
+            <div class="result-item">
+              <strong>Type:</strong>
+              <span>{{ checkResult.type }}</span>
+            </div>
+            <div class="result-item">
+              <strong>Status:</strong>
+              <span [class]="checkResult.isMalicious ? 'status-malicious' : 'status-clean'">
+                {{ checkResult.isMalicious ? 'MALICIOUS' : 'CLEAN' }}
+              </span>
+            </div>
+            <div class="result-item">
+              <strong>Message:</strong>
+              <span>{{ checkResult.message }}</span>
+            </div>
+            <div class="result-item">
+              <strong>Checked At:</strong>
+              <span>{{ checkResult.timestamp | date:'medium' }}</span>
+            </div>
+          </div>
+
+          <div *ngIf="checkResult.isMalicious" class="recommendations">
+            <h4>Recommended Actions:</h4>
+            <ul>
+              <li>Block this indicator in your security systems</li>
+              <li>Scan affected systems for compromise</li>
+              <li>Review recent network traffic</li>
+              <li>Update threat intelligence feeds</li>
+            </ul>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Examples -->
+    <mat-card class="examples-card">
+      <mat-card-header>
+        <mat-card-title>Example Indicators</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="examples-grid">
+          <div class="example-item">
+            <strong>IP Address:</strong>
+            <code>185.220.101.1</code>
+          </div>
+          <div class="example-item">
+            <strong>Domain:</strong>
+            <code>malicious-domain.com</code>
+          </div>
+          <div class="example-item">
+            <strong>File Hash:</strong>
+            <code>d41d8cd98f00b204e9800998ecf8427e</code>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

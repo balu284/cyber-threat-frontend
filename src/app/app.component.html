@@ -1,0 +1,9 @@
+<ng-container *ngIf="isAuthenticated(); then mainLayout else authLayout"></ng-container>
+
+<ng-template #mainLayout>
+  <app-main-layout></app-main-layout>
+</ng-template>
+
+<ng-template #authLayout>
+  <app-auth-layout></app-auth-layout>
+</ng-template>

@@ -1,0 +1,101 @@
+/* App Component Styles */
+:host {
+  display: block;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;  /* Keep this to prevent double scrollbars */
+}
+
+.app-container {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.main-content {
+  flex: 1;
+  height: 100%;
+  overflow-y: auto;    /* This enables vertical scrolling */
+  overflow-x: hidden;
+  background: #f8fafc;
+  position: relative;
+  -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+  
+  &.with-header {
+    height: calc(100vh - 64px);
+  }
+}
+
+/* Ensure router-outlet content can expand */
+::ng-deep router-outlet + * {
+  display: block;
+  min-height: 100%;
+}
+
+/* Loading Screen */
+.app-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-family: 'Roboto', sans-serif;
+  
+  .loading-spinner {
+    border: 4px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top: 4px solid white;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin-bottom: 20px;
+  }
+  
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .main-content {
+    &.with-header {
+      height: calc(100vh - 56px);
+    }
+  }
+}
+
+/* Print Styles */
+@media print {
+  .main-content {
+    overflow: visible;
+    height: auto;
+  }
+  
+  ::-webkit-scrollbar {
+    display: none;
+  }
+}

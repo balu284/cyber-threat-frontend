@@ -1,0 +1,345 @@
+<div class="dashboard-container">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <h1>Cyber Threat Intelligence Dashboard</h1>
+    <button mat-raised-button color="primary" (click)="refreshData()" [disabled]="loading">
+      <mat-icon>refresh</mat-icon>
+      Refresh
+    </button>
+  </div>
+
+  <app-loading-spinner *ngIf="loading"></app-loading-spinner>
+
+  <div *ngIf="!loading" class="dashboard-content">
+    
+    <!-- Statistics Cards - First Row -->
+    <div class="stats-row">
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat-value">{{ threatStats?.totalThreats || 0 }}</div>
+          <div class="stat-label">Total Threats</div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card critical">
+        <mat-card-content>
+          <div class="stat-value">{{ threatStats?.criticalThreats || 0 }}</div>
+          <div class="stat-label">Critical Threats</div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat-value">{{ threatStats?.ipThreats || 0 }}</div>
+          <div class="stat-label">IP Threats</div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat-value">{{ threatStats?.domainThreats || 0 }}</div>
+          <div class="stat-label">Domain Threats</div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Statistics Cards - Second Row -->
+    <div class="stats-row">
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat-value">{{ threatStats?.urlThreats || 0 }}</div>
+          <div class="stat-label">URL Threats</div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat-value">{{ threatStats?.hashThreats || 0 }}</div>
+          <div class="stat-label">File Hash Threats</div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat-value">{{ threatStats?.emailThreats || 0 }}</div>
+          <div class="stat-label">Email Threats</div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat-value">{{ threatStats?.mediumThreats || 0 }}</div>
+          <div class="stat-label">Medium Severity</div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- ========== GMAIL MONITORING SECTION ========== -->
+    <mat-card class="gmail-card">
+      <mat-card-header>
+        <mat-icon mat-card-avatar class="gmail-icon">email</mat-icon>
+        <mat-card-title>Gmail Security Monitoring</mat-card-title>
+        <mat-card-subtitle>Monitor suspicious access to your connected Gmail account</mat-card-subtitle>
+      </mat-card-header>
+      
+      <mat-card-content>
+        <!-- Not Connected State -->
+        <div *ngIf="!isGmailConnected" class="gmail-not-connected">
+          <div class="gmail-connect-content">
+            <img src="https://www.gstatic.com/images/branding/product/1x/gmail_48dp.png" 
+                 alt="Gmail" class="gmail-logo">
+            <h3>Connect your Gmail account</h3>
+            <p class="info-text">
+              Get real-time alerts when someone accesses your Gmail from an unknown device or location.
+              We'll monitor access patterns and notify you immediately of suspicious activity.
+            </p>
+            <div class="security-features">
+              <div class="feature">
+                <mat-icon color="primary">security</mat-icon>
+                <span>End-to-end encrypted</span>
+              </div>
+              <div class="feature">
+                <mat-icon color="primary">location_on</mat-icon>
+                <span>Location tracking</span>
+              </div>
+              <div class="feature">
+                <mat-icon color="primary">devices</mat-icon>
+                <span>Device fingerprinting</span>
+              </div>
+              <div class="feature">
+                <mat-icon color="primary">notifications_active</mat-icon>
+                <span>Real-time alerts</span>
+              </div>
+            </div>
+            <button mat-raised-button color="primary" class="btn-gmail" (click)="connectGmail()">
+              <mat-icon>add</mat-icon>
+              Connect Gmail Account
+            </button>
+          </div>
+        </div>
+
+        <!-- Connected State -->
+        <div *ngIf="isGmailConnected" class="gmail-connected">
+          <div class="gmail-connected-header">
+            <mat-icon class="success-icon">check_circle</mat-icon>
+            <div class="gmail-info">
+              <h3>Gmail Connected</h3>
+              <p class="gmail-email">{{ gmailEmail }}</p>
+            </div>
+            <button mat-button color="warn" (click)="disconnectGmail()" class="disconnect-btn">
+              <mat-icon>link_off</mat-icon>
+              Disconnect
+            </button>
+          </div>
+
+          <!-- Gmail Statistics -->
+          <div class="gmail-stats-grid">
+            <div class="gmail-stat-card">
+              <div class="stat-icon">📊</div>
+              <div class="stat-details">
+                <span class="stat-value">{{ gmailAccessCount }}</span>
+                <span class="stat-label">Total Accesses</span>
+              </div>
+            </div>
+            <div class="gmail-stat-card warning">
+              <div class="stat-icon">⚠️</div>
+              <div class="stat-details">
+                <span class="stat-value">{{ suspiciousAttempts }}</span>
+                <span class="stat-label">Suspicious Attempts</span>
+              </div>
+            </div>
+            <div class="gmail-stat-card">
+              <div class="stat-icon">🕒</div>
+              <div class="stat-details">
+              <div class="gmail-alerts-section" *ngIf="gmailAlerts.length"></div>
+                <span class="stat-label">Last Access</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Gmail Alerts Section - FIXED: Using simple array check -->
+          <div class="gmail-alerts-section" *ngIf="gmailAlerts && gmailAlerts.length > 0">
+            <h4>Recent Gmail Alerts</h4>
+            <div class="alerts-list">
+              <mat-card *ngFor="let alert of gmailAlerts" class="alert-card">
+                <mat-card-content>
+                  <div class="alert-header">
+                    <mat-icon class="alert-icon" color="warn">warning</mat-icon>
+                    <span class="alert-time">{{ alert.timestamp | date:'medium' }}</span>
+                  </div>
+                  <div class="alert-details">
+                    <p><strong>📍 Location:</strong> {{ alert.location }}</p>
+                    <p><strong>🌐 IP Address:</strong> {{ alert.ipAddress }}</p>
+                    <p><strong>💻 Device:</strong> {{ alert.deviceInfo }}</p>
+                    <p><strong>📧 Action:</strong> {{ alert.action }}</p>
+                  </div>
+                  <div class="alert-actions">
+                    <button mat-button color="primary" (click)="verifyGmailDevice(alert.id)">
+                      <mat-icon>check</mat-icon> Verify
+                    </button>
+                    <button mat-button color="warn" (click)="blockGmailDevice(alert.id)">
+                      <mat-icon>block</mat-icon> Block
+                    </button>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+            </div>
+          </div>
+
+          <!-- No Alerts Message - FIXED: Using simple array check -->
+          <div class="gmail-no-alerts" *ngIf="!gmailAlerts || gmailAlerts.length === 0">
+            <mat-icon color="primary">security</mat-icon>
+            <p>No suspicious Gmail access detected</p>
+            <small>Your Gmail account is secure</small>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+    <!-- ========== END GMAIL SECTION ========== -->
+
+    <!-- Charts Row -->
+    <div class="charts-row">
+      <!-- Threats by Type Chart -->
+      <mat-card class="chart-card">
+        <mat-card-header>
+          <mat-card-title>Threats by Type</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="chart-container">
+            <canvas baseChart
+                    [data]="threatTypeChartData"
+                    [options]="chartOptions"
+                    [type]="'doughnut'">
+            </canvas>
+          </div>
+          
+          <!-- Show message if no data -->
+          <div *ngIf="!hasData()" class="no-data-message">
+            <mat-icon>info</mat-icon>
+            <p>No threat data available. Waiting for next update...</p>
+            <small>Threat intelligence updates every 30 minutes</small>
+          </div>
+          
+          <!-- Color-coded Legend with values -->
+          <div class="chart-legend" *ngIf="hasData()">
+            <div class="legend-item" *ngFor="let item of threatTypeChartData.labels; let i = index">
+              <span class="legend-color" [style.background]="getBackgroundColor(i)"></span>
+              <span class="legend-label">{{ item }}</span>
+              <span class="legend-value">{{ threatTypeChartData.datasets[0].data[i] }}</span>
+              <span class="legend-percent">
+                ({{ ((threatTypeChartData.datasets[0].data[i] / getTotalThreats()) * 100) | number:'1.0-0' }}%)
+              </span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Threats by Severity Chart -->
+      <mat-card class="chart-card">
+        <mat-card-header>
+          <mat-card-title>Threats by Severity</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="chart-container">
+            <canvas baseChart
+                    [data]="severityChartData"
+                    [options]="chartOptions"
+                    [type]="'pie'">
+            </canvas>
+          </div>
+          
+          <!-- Show message if no data -->
+          <div *ngIf="!hasData()" class="no-data-message">
+            <mat-icon>info</mat-icon>
+            <p>No threat data available. Waiting for next update...</p>
+            <small>Threat intelligence updates every 30 minutes</small>
+          </div>
+          
+          <!-- Color-coded Legend with values -->
+          <div class="chart-legend" *ngIf="hasData()">
+            <div class="legend-item" *ngFor="let item of severityChartData.labels; let i = index">
+              <span class="legend-color" [style.background]="getSeverityBackgroundColor(i)"></span>
+              <span class="legend-label">{{ item }}</span>
+              <span class="legend-value">{{ severityChartData.datasets[0].data[i] }}</span>
+              <span class="legend-percent">
+                ({{ ((severityChartData.datasets[0].data[i] / getTotalSeverity()) * 100) | number:'1.0-0' }}%)
+              </span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Global Threat Map -->
+    <mat-card class="map-card">
+      <mat-card-header>
+        <mat-card-title>Global Threat Distribution</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <app-threat-map></app-threat-map>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Threat Timeline -->
+    <mat-card class="timeline-card">
+      <mat-card-header>
+        <mat-card-title>Threat Timeline (Last 7 Days)</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="chart-container" style="height: 300px;">
+          <canvas baseChart
+                  [data]="timelineChartData"
+                  [options]="timelineChartOptions"
+                  [type]="'line'">
+          </canvas>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Quick Actions & Severity Breakdown -->
+    <div class="bottom-row">
+      <!-- Quick Actions -->
+      <mat-card class="actions-card">
+        <mat-card-header>
+          <mat-card-title>Quick Actions</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <button mat-raised-button color="primary" (click)="refreshData()" class="action-btn">
+            <mat-icon>refresh</mat-icon> Refresh Data
+          </button>
+          <button mat-raised-button color="accent" class="action-btn">
+            <mat-icon>download</mat-icon> Export Report
+          </button>
+          <button mat-raised-button color="warn" class="action-btn">
+            <mat-icon>play_arrow</mat-icon> Trigger Scan
+          </button>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Severity Breakdown -->
+      <mat-card class="severity-card">
+        <mat-card-header>
+          <mat-card-title>Severity Breakdown</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="severity-item">
+            <span class="severity-label critical">Critical:</span>
+            <span class="severity-value">{{ threatStats?.criticalThreats || 0 }}</span>
+          </div>
+          <div class="severity-item">
+            <span class="severity-label high">High:</span>
+            <span class="severity-value">{{ threatStats?.highThreats || 0 }}</span>
+          </div>
+          <div class="severity-item">
+            <span class="severity-label medium">Medium:</span>
+            <span class="severity-value">{{ threatStats?.mediumThreats || 0 }}</span>
+          </div>
+          <div class="severity-item">
+            <span class="severity-label low">Low:</span>
+            <span class="severity-value">{{ threatStats?.lowThreats || 0 }}</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>

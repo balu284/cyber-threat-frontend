@@ -1,0 +1,140 @@
+.threats-list-container {
+  padding: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+
+  h1 {
+    margin: 0;
+    color: #333;
+  }
+}
+
+.filters-card {
+  margin-bottom: 2rem;
+}
+
+.filters-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: 1rem;
+  align-items: start;
+
+  .search-field {
+    min-width: 300px;
+  }
+
+  .clear-filters {
+    height: 56px;
+    margin-top: 0.25rem;
+  }
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+.threats-table {
+  width: 100%;
+
+  .indicator-cell {
+    font-family: 'Courier New', monospace;
+    
+    .indicator-text {
+      background: #f5f5f5;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.9rem;
+    }
+  }
+
+  .type-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+
+  .type-ip_address {
+    background: #e3f2fd;
+    color: #1976d2;
+  }
+
+  .type-domain {
+    background: #f3e5f5;
+    color: #7b1fa2;
+  }
+
+  .type-url {
+    background: #e8f5e8;
+    color: #388e3c;
+  }
+
+  .type-file_hash {
+    background: #fff3e0;
+    color: #f57c00;
+  }
+
+  .type-email {
+    background: #ffebee;
+    color: #d32f2f;
+  }
+
+  .source-cell {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .date-cell {
+    white-space: nowrap;
+  }
+}
+
+.no-data {
+  text-align: center;
+  padding: 3rem;
+  color: #666;
+
+  mat-icon {
+    font-size: 4rem;
+    width: 4rem;
+    height: 4rem;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+  }
+
+  h3 {
+    margin-bottom: 0.5rem;
+  }
+}
+
+@media (max-width: 1024px) {
+  .filters-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .threats-list-container {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .page-header {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: stretch;
+  }
+
+  .threats-table {
+    min-width: 800px;
+  }
+}

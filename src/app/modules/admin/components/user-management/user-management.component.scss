@@ -1,0 +1,131 @@
+.user-management-container {
+  padding: 1rem 0;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+
+  h2 {
+    margin: 0;
+    color: #333;
+  }
+
+  .search-field {
+    width: 300px;
+  }
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+.users-table {
+  width: 100%;
+
+  .username-cell {
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+
+      .user-status-icon {
+        font-size: 24px;
+        width: 24px;
+        height: 24px;
+      }
+
+      .username {
+        font-weight: 500;
+        color: #333;
+      }
+
+      .user-fullname {
+        font-size: 0.8rem;
+        color: #666;
+      }
+    }
+  }
+
+  .email-cell {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .role-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+
+    &.role-role_admin {
+      background: #e3f2fd;
+      color: #1976d2;
+    }
+
+    &.role-role_user {
+      background: #f3e5f5;
+      color: #7b1fa2;
+    }
+  }
+
+  .status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+
+    &.status-active {
+      background: #e8f5e8;
+      color: #2e7d32;
+    }
+
+    &.status-inactive {
+      background: #ffebee;
+      color: #c62828;
+    }
+  }
+
+  .date-cell {
+    white-space: nowrap;
+  }
+}
+
+.no-data {
+  text-align: center;
+  padding: 3rem;
+  color: #666;
+
+  mat-icon {
+    font-size: 4rem;
+    width: 4rem;
+    height: 4rem;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+  }
+
+  h3 {
+    margin-bottom: 0.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .section-header {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: stretch;
+
+    .search-field {
+      width: 100%;
+    }
+  }
+
+  .users-table {
+    min-width: 800px;
+  }
+}

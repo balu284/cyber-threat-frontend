@@ -1,0 +1,89 @@
+<div class="threat-details-container">
+  <div class="page-header">
+    <button mat-stroked-button (click)="goBack()" class="back-button">
+      <mat-icon>arrow_back</mat-icon>
+      Back to Threats
+    </button>
+    <h1>Threat Details</h1>
+  </div>
+
+  <app-loading-spinner *ngIf="loading" message="Loading threat details..."></app-loading-spinner>
+
+  <div *ngIf="!loading && threat" class="threat-content">
+    <!-- Main Threat Card -->
+    <mat-card class="threat-card">
+      <mat-card-header>
+        <mat-card-title class="threat-title">
+          <app-threat-severity-badge [severity]="threat.severity"></app-threat-severity-badge>
+          {{ threat.indicator }}
+        </mat-card-title>
+        <mat-card-subtitle>
+          {{ threat.type | indicatorType }} • {{ threat.sourceFeed }}
+        </mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="threat-details-grid">
+          <div class="detail-item">
+            <strong>Indicator Type:</strong>
+            <span>{{ threat.type | indicatorType }}</span>
+          </div>
+          <div class="detail-item">
+            <strong>Severity:</strong>
+            <app-threat-severity-badge [severity]="threat.severity"></app-threat-severity-badge>
+          </div>
+          <div class="detail-item">
+            <strong>Source Feed:</strong>
+            <span>{{ threat.sourceFeed }}</span>
+          </div>
+          <div class="detail-item">
+            <strong>First Seen:</strong>
+            <span>{{ threat.firstSeen | date:'medium' }}</span>
+          </div>
+          <div class="detail-item">
+            <strong>Last Seen:</strong>
+            <span>{{ threat.lastSeen | date:'medium' }}</span>
+          </div>
+          <div class="detail-item">
+            <strong>Confidence:</strong>
+            <span>{{ threat.confidenceLevel || 'High' }}</span>
+          </div>
+          <div class="detail-item full-width">
+            <strong>Description:</strong>
+            <p>{{ threat.description }}</p>
+          </div>
+          <div class="detail-item">
+            <strong>Status:</strong>
+            <mat-chip [color]="threat.active ? 'warn' : 'primary'" selected>
+              {{ threat.active ? 'Active' : 'Inactive' }}
+            </mat-chip>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Related Threats -->
+    <mat-card *ngIf="relatedThreats.length > 0" class="related-threats-card">
+      <mat-card-header>
+        <mat-card-title>Related Threats</mat-card-title>
+        <mat-card-subtitle>Similar threats of the same type</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="related-threats-list">
+          <div *ngFor="let relatedThreat of relatedThreats" class="related-threat-item">
+            <div class="threat-info">
+              <div class="threat-indicator">{{ relatedThreat.indicator }}</div>
+              <div class="threat-meta">
+                <app-threat-severity-badge [severity]="relatedThreat.severity"></app-threat-severity-badge>
+                <span class="threat-source">{{ relatedThreat.sourceFeed }}</span>
+              </div>
+            </div>
+            <button mat-icon-button [routerLink]="['/threats/details', relatedThreat.id]">
+              <mat-icon>visibility</mat-icon>
+            </button>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

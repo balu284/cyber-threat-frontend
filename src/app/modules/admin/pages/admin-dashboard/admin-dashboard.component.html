@@ -1,0 +1,28 @@
+<div class="admin-dashboard-container">
+  <div class="page-header">
+    <h1>Admin Dashboard</h1>
+    <button mat-raised-button color="primary" (click)="refreshData()" [disabled]="loading">
+      <mat-icon>refresh</mat-icon>
+      Refresh Data
+    </button>
+  </div>
+
+  <mat-tab-group (selectedTabChange)="onTabChange($event)" [selectedIndex]="activeTabIndex">
+    
+    <!-- System Statistics Tab -->
+    <mat-tab label="System Overview">
+      <app-system-stats [stats]="systemStats" [loading]="loading"></app-system-stats>
+    </mat-tab>
+
+    <!-- User Management Tab -->
+    <mat-tab label="User Management">
+      <app-user-management></app-user-management>
+    </mat-tab>
+
+    <!-- Threat Feeds Tab -->
+    <mat-tab label="Threat Feeds">
+      <app-threat-feeds></app-threat-feeds>
+    </mat-tab>
+
+  </mat-tab-group>
+</div>

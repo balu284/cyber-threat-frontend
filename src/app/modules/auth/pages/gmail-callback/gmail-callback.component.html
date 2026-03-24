@@ -1,0 +1,26 @@
+<div class="callback-container">
+  <mat-card class="callback-card">
+    <div class="status-icon" [class.success]="success" [class.error]="error">
+      <mat-icon *ngIf="loading">hourglass_empty</mat-icon>
+      <mat-icon *ngIf="success">check_circle</mat-icon>
+      <mat-icon *ngIf="error">error</mat-icon>
+    </div>
+
+    <h2>{{ statusMessage }}</h2>
+    <p *ngIf="loading">Please wait while we connect your Gmail account...</p>
+    <p *ngIf="success">Your Gmail account has been successfully connected.</p>
+    <p *ngIf="error">{{ errorMessage }}</p>
+
+    <div class="progress-bar" *ngIf="loading">
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    </div>
+
+    <button mat-raised-button 
+            color="primary" 
+            *ngIf="!loading" 
+            routerLink="/settings">
+      <mat-icon>arrow_back</mat-icon>
+      Back to Settings
+    </button>
+  </mat-card>
+</div>
